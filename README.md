@@ -76,25 +76,19 @@ uv run text2wav.py --list-speakers
 uv run text2wav.py script.txt --voice "司会=11" --voice "解説=8"
 ```
 
-## 標準入力で渡す
-
-Bashなどでは、原稿をUTF-8の標準入力から渡せます。入力に `-` を指定し、出力先を省略すると `podcast.wav` が生成されます。
-
-```sh
-uv run text2wav.py - episode.wav < script.txt
-```
-
 ## LLMで誤読しそうな箇所を補正する
 
 `--llm-readings モデル` を指定すると、話者や無音のコマンドを除いた原稿全体をLLMに1回送り、誤読しそうな単語や数字だけを、かなの読みに置き換えてから合成します。置換は音声生成時に適用し、入力ファイルはそのままです。
 
-Chat CompletionsのJSONモードに対応するモデルを指定します。OpenAIを利用する場合は、環境変数 `OPENAI_API_KEY` にAPIキーを設定して実行します。
+APIキーの設定には、リポジトリ直下の `.env` を使う方法を推奨します。初回は [.env.example](.env.example) を `.env` にコピーし、エディターで開いて `OPENAI_API_KEY=` の右側にAPIキーを入力してください。実際の `.env` はGitの除外対象です。
+
+`uv run --env-file .env` で設定を読み込み、Chat CompletionsのJSONモードに対応するモデルを指定します。
 
 ```sh
-uv run text2wav.py script.txt episode.wav --llm-readings gpt-5-nano --speed 1.1
+uv run --env-file .env text2wav.py script.txt episode.wav --llm-readings gpt-6-luna --speed 1.1
 ```
 
-OpenAI互換APIを利用する場合は、環境変数 `OPENAI_BASE_URL` にAPIのベースURL（例 `https://example.com/v1`）、`OPENAI_API_KEY` にそのAPIのキーを設定します。指定したサービスに原稿が送信され、サービスの料金がかかる場合があります。補正の応答を検証できなかった場合は、WAVの生成前にエラーを表示します。このオプションを省略すれば、従来どおりローカルで合成できます。
+OpenAI互換APIを利用する場合は、`.env` の `OPENAI_BASE_URL` にAPIのベースURL（例 `https://example.com/v1`）、`OPENAI_API_KEY` にそのAPIのキーを設定します。指定したサービスに原稿が送信され、サービスの料金がかかる場合があります。補正の応答を検証できなかった場合は、WAVの生成前にエラーを表示します。このオプションを省略すれば、従来どおりローカルで合成できます。
 
 ## オプション
 
