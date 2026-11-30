@@ -10,7 +10,7 @@ UTF-8の日本語原稿をVOICEVOX Coreで読み上げ、ポッドキャスト�
 uv run --python ">=3.10" setup_voicevox.py
 ```
 
-初回はインターネット接続が必要です。公式ダウンローダーが表示する利用規約を確認し、同意する場合は画面の指示に従ってください。セットアップは [VOICEVOX Core 0.17.1](https://github.com/VOICEVOX/voicevox_core/releases/tag/0.17.1) と変換用の依存パッケージを `.venv/` にインストールし、CPU用のランタイム・辞書・トーク用モデルを `voicevox_core/` に配置します。セットアップ後はオフラインで変換できます。
+初回はインターネット接続が必要です。公式ダウンローダーが表示する利用規約を確認し、同意する場合は画面の指示に従ってください。セットアップは [VOICEVOX Core 0.17.1](https://github.com/VOICEVOX/voicevox_core/releases/tag/0.17.1) と変換用の依存パッケージを `.venv/` にインストールし、CPU用のランタイム・辞書・トーク用モデルを `voicevox_core/` に配置します。セットアップ後は、LLMによる補正を使わずにオフラインで変換できます。
 
 ## 使い方
 
@@ -84,6 +84,18 @@ Bashなどでは、原稿をUTF-8の標準入力から渡せます。入力に `
 uv run text2wav.py - episode.wav < script.txt
 ```
 
+## LLMで誤読しそうな箇所を補正する
+
+`--llm-readings モデル` を指定すると、話者や無音のコマンドを除いた原稿全体をLLMに1回送り、誤読しそうな単語や数字だけを、かなの読みに置き換えてから合成します。置換は音声生成時に適用し、入力ファイルはそのままです。
+
+Chat CompletionsのJSONモードに対応するモデルを指定します。OpenAIを利用する場合は、環境変数 `OPENAI_API_KEY` にAPIキーを設定して実行します。
+
+```sh
+uv run text2wav.py script.txt episode.wav --llm-readings gpt-5-nano --speed 1.1
+```
+
+OpenAI互換APIを利用する場合は、環境変数 `OPENAI_BASE_URL` にAPIのベースURL（例 `https://example.com/v1`）、`OPENAI_API_KEY` にそのAPIのキーを設定します。指定したサービスに原稿が送信され、サービスの料金がかかる場合があります。補正の応答を検証できなかった場合は、WAVの生成前にエラーを表示します。このオプションを省略すれば、従来どおりローカルで合成できます。
+
 ## オプション
 
 | オプション | 説明 |
@@ -93,6 +105,7 @@ uv run text2wav.py - episode.wav < script.txt
 | `--speaker ID` | 原稿の冒頭でラベルがない文章に使う話者スタイルID。既定値は `2` |
 | `--voice ラベル=ID` | 話者ラベルの割り当てを追加・変更。複数指定可 |
 | `--speed 倍率` | 読み上げ速度を `0.5`〜`2.0` で指定。既定値は `1.0` |
+| `--llm-readings モデル` | LLMで誤読しそうな語句の読みを補正 |
 | `--list-speakers` | 話者スタイルID、名前、原稿用ラベルを表示 |
 | `--credit` | 音声クレジットの読み上げを末尾に追加 |
 
